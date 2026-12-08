@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#12050a" />
+  <title>HELL ESCAPE</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316060d'/%3E%3Cellipse cx='32' cy='15' rx='14' ry='4.5' fill='none' stroke='%23ffd84d' stroke-width='3.5'/%3E%3Cpath d='M18 32 L10 20 L24 27 Z' fill='%23ffffff'/%3E%3Cpath d='M46 32 L54 20 L40 27 Z' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='34' r='11' fill='%23fff2cc'/%3E%3Cpath d='M22 54 L32 42 L42 54 Z' fill='%23ff3b4e'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Landscape Orientation Enforcement Overlay -->
+  <div id="rotate-overlay" class="rotate-overlay hidden" role="dialog" aria-modal="true" aria-label="Rotate device">
+    <div class="rotate-card">
+      <div class="phone-icon">
+        <div class="phone-screen"></div>
+      </div>
+      <h2>ROTATE TO LANDSCAPE</h2>
+      <p><strong>HELL ESCAPE</strong> requires landscape mode for the best mobile controls and full-screen view.</p>
+      <button id="btn-force-landscape" class="btn btn-primary" type="button">Enable Landscape &amp; Fullscreen</button>
+    </div>
+  </div>
+
+  <!-- MAIN MENU SCREEN -->
+  <section id="screen-menu" class="screen active">
+    <canvas id="menu-bg-canvas" class="bg-canvas"></canvas>
+    <div class="menu-layout">
+      <div class="menu-hero">
+        <div class="halo-emblem" aria-hidden="true"></div>
+        <h1 class="game-title">
+          <span class="title-hell">HELL</span>
+          <span class="title-escape">ESCAPE</span>
+        </h1>
+        <p class="game-subtitle">100 Levels of Angelic Skill &amp; Devilish Traps</p>
+        <div class="menu-showcase">
+          <canvas id="menu-characters-canvas" width="340" height="150"></canvas>
+        </div>
+        <div id="menu-progress-pill" class="progress-pill">Progress: 0 / 100 Levels</div>
+      </div>
+
+      <nav class="menu-buttons" aria-label="Main Menu">
+        <button id="btn-menu-play" class="btn btn-hell btn-lg" type="button">
+          <span class="btn-icon">▶</span>
+          <span>PLAY</span>
+        </button>
+        <button id="btn-menu-continue" class="btn btn-gold btn-lg" type="button">
+          <span class="btn-icon">↻</span>
+          <span id="continue-label">CONTINUE</span>
+        </button>
+        <button id="btn-menu-stages" class="btn btn-stone btn-lg" type="button">
+          <span class="btn-icon">🪦</span>
+          <span>STAGE SELECTION</span>
+        </button>
+        <button id="btn-menu-settings" class="btn btn-stone btn-lg" type="button">
+          <span class="btn-icon">⚙</span>
+          <span>SETTINGS</span>
+        </button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- STAGE SELECTION MAP SCREEN (Level Devil Inspired) -->
+  <section id="screen-map" class="screen">
+    <header class="map-header">
+      <button id="btn-map-back" class="btn btn-icon-pill" type="button" aria-label="Back to Main Menu">
+        ← MENU
+      </button>
+      <div class="map-title-wrap">
+        <h2>UNDERWORLD MAP</h2>
+        <span id="map-progress-text" class="map-progress-text">0 / 100 Completed</span>
+      </div>
+      <button id="btn-map-settings" class="btn btn-icon-pill" type="button" aria-label="Settings">
+        ⚙
+      </button>
+    </header>
+
+    <div id="map-viewport" class="map-viewport">
+      <div id="map-track" class="map-track">
+        <svg id="map-paths-svg" class="map-paths-svg" preserveAspectRatio="none"></svg>
+        <div id="map-nodes" class="map-nodes"></div>
+      </div>
+    </div>
+
+    <!-- Stage Level Picker Drawer -->
+    <div id="stage-drawer" class="stage-drawer hidden" role="dialog" aria-modal="true">
+      <div class="stage-drawer-card">
+        <div class="stage-drawer-head">
+          <div>
+            <span id="drawer-stage-num" class="drawer-badge">STAGE 1</span>
+            <h3 id="drawer-stage-name">Haunted Graveyard</h3>
+          </div>
+          <button id="btn-drawer-close" class="btn-close" type="button" aria-label="Close">✕</button>
+        </div>
+        <div id="drawer-levels-grid" class="drawer-levels-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAMEPLAY SCREEN -->
+  <section id="screen-game" class="screen">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top Gameplay HUD -->
+    <div class="game-hud-top">
+      <div class="hud-left">
+        <button id="btn-hud-pause" class="hud-btn" type="button" aria-label="Pause Game">⏸</button>
+        <button id="btn-hud-restart" class="hud-btn" type="button" aria-label="Restart Level">↻</button>
+        <div class="hud-level-pill">
+          <span id="hud-stage-label">STAGE 1 · Haunted Graveyard</span>
+          <strong id="hud-level-label">LEVEL 1 / 5</strong>
+        </div>
+      </div>
+
+      <!-- Permanent Animated Devil Corner -->
+      <div id="devil-corner-box" class="devil-corner-box" aria-hidden="true">
+        <div id="devil-taunt-bubble" class="devil-taunt-bubble hidden"></div>
+        <canvas id="devil-corner-canvas" width="96" height="96"></canvas>
+      </div>
+    </div>
+
+    <!-- Mobile On-Screen Controls -->
+    <div class="touch-controls">
+      <div class="touch-dpad">
+        <button id="btn-ctrl-left" class="ctrl-btn ctrl-move" type="button" aria-label="Move Left">
+          <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+            <path d="M40 14 L18 32 L40 50 L40 38 L52 38 L52 26 L40 26 Z" fill="currentColor" stroke="#16060d" stroke-width="3" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button id="btn-ctrl-right" class="ctrl-btn ctrl-move" type="button" aria-label="Move Right">
+          <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+            <path d="M24 14 L46 32 L24 50 L24 38 L12 38 L12 26 L24 26 Z" fill="currentColor" stroke="#16060d" stroke-width="3" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Winged-shoe + upward arrow icon ONLY (never display the word "JUMP") -->
+      <button id="btn-ctrl-jump" class="ctrl-btn ctrl-jump" type="button" aria-label="Ascend">
+        <svg viewBox="0 0 72 72" width="46" height="46" aria-hidden="true">
+          <!-- Upward Arrow -->
+          <path d="M36 8 L49 22 L41 22 L41 33 L31 33 L31 22 L23 22 Z" fill="#ffe77a" stroke="#1b0a12" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- Winged Shoe -->
+          <path d="M20 43 C20 38 25 36 30 37 L44 37 C48 37 51 40 51 44 L54 48 C56 51 54 55 50 55 L19 55 C16 55 15 52 17 49 Z" fill="#ffffff" stroke="#1b0a12" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M18 51 L52 51" stroke="#ffd24c" stroke-width="3" stroke-linecap="round"/>
+          <!-- Angelic Wing on Shoe -->
+          <path d="M26 42 C15 39 10 31 13 26 C18 30 22 32 28 34 C22 33 17 33 15 35 C20 36 24 37 29 39 Z" fill="#fff5cc" stroke="#1b0a12" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- DEATH POPUP MODAL (4 Random Devil Laugh Animations) -->
+  <div id="modal-death" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-death-card">
+      <div class="devil-popup-stage">
+        <canvas id="devil-death-canvas" width="180" height="150"></canvas>
+      </div>
+      <h2 class="death-title">YOU DIED!</h2>
+      <p id="death-taunt-text" class="taunt-text">Mwahaha! Watch your step, little angel!</p>
+      <div class="modal-actions">
+        <button id="btn-death-retry" class="btn btn-hell btn-lg" type="button">TRY AGAIN</button>
+        <button id="btn-death-map" class="btn btn-stone" type="button">STAGE MAP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VICTORY POPUP MODAL (Angel Victory Dance + Devil Teasing) -->
+  <div id="modal-victory" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-victory-card">
+      <div class="victory-stage-row">
+        <div class="victory-angel-wrap">
+          <canvas id="angel-victory-canvas" width="180" height="160"></canvas>
+        </div>
+        <div class="victory-devil-wrap">
+          <canvas id="devil-victory-canvas" width="120" height="120"></canvas>
+          <span id="victory-devil-caption" class="devil-caption">Tch! Pure luck!</span>
+        </div>
+      </div>
+      <h2 class="victory-title">LEVEL COMPLETED!</h2>
+      <p id="victory-subtext" class="victory-subtext">Stage 1 · Level 1 Cleared</p>
+      <div class="modal-actions">
+        <button id="btn-victory-next" class="btn btn-gold btn-lg" type="button">NEXT LEVEL ▶</button>
+        <button id="btn-victory-map" class="btn btn-stone" type="button">STAGE MAP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div id="modal-pause" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-pause-card">
+      <h2>PAUSED</h2>
+      <div class="modal-actions-col">
+        <button id="btn-pause-resume" class="btn btn-gold btn-lg" type="button">RESUME</button>
+        <button id="btn-pause-restart" class="btn btn-hell" type="button">RESTART LEVEL</button>
+        <button id="btn-pause-settings" class="btn btn-stone" type="button">SETTINGS</button>
+        <button id="btn-pause-map" class="btn btn-stone" type="button">STAGE MAP</button>
+        <button id="btn-pause-menu" class="btn btn-stone" type="button">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="modal-settings" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-settings-card">
+      <div class="settings-header">
+        <h2>SETTINGS</h2>
+        <button id="btn-settings-close" class="btn-close" type="button" aria-label="Close Settings">✕</button>
+      </div>
+
+      <div class="settings-list">
+        <div class="setting-row">
+          <div>
+            <strong>Sound Effects</strong>
+            <small>Devil laughs, jumps, traps &amp; victory chimes</small>
+          </div>
+          <button id="toggle-sound" class="toggle-btn active" type="button" aria-pressed="true">ON</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Background Music</strong>
+            <small>Atmospheric music for all 20 stages</small>
+          </div>
+          <button id="toggle-music" class="toggle-btn active" type="button" aria-pressed="true">ON</button>
+        </div>
+
+        <div class="setting-row setting-row-danger">
+          <div>
+            <strong>Reset Save Data</strong>
+            <small>Clear unlocked stages &amp; progress</small>
+          </div>
+          <button id="btn-reset-save" class="btn btn-danger-sm" type="button">RESET</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/stages.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/characters.js"></script>
+  <script src="js/backgrounds.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
